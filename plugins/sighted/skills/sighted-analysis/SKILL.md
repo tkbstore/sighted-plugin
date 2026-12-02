@@ -136,7 +136,7 @@ Sighted の更新で、次のツール名が変わる。**ツールの一覧に�
 - `run_queries` は、渡したクエリごとに 1 件ずつ結果を返す。各件の `disposition` は、`started`（新しい実行）、`existing`（同じクエリが実行中なので、その `job_id` を返し、クレジットは新しく使わない）、`rejected`（`error_code` が `no_active_platform` なら有効なエンジンが無い）のどれか。`started`・`existing` で `job_id` があるものだけを、下のとおり `get_execution_job` で見る。`rejected` は `job_id` が `null` で実行されていないので、`error_code`（`no_active_platform` なら、有効なエンジンが無いので Sighted のクエリ画面で有効にしてもらう）を伝えて終える（`get_execution_job` を呼ばない）。`dispatch_status`（`queued` か `unknown`）は、処理に渡せたかだけを示し、回答が取れたかは示さない。旧名の `run_query` はジョブ（`id`・`status`・`credit_consumed`）を返す。
 - `started`・`existing` の進み具合は、返った `job_id`（旧名では `id`）で `get_execution_job(workspace_id, job_id)` を呼んで見る。`status` は `pending` → `executing` → `completed` か `failed`（`rejected` は残高不足で受け付けられなかった）。
 - 待つために `run_queries`（旧名 `run_query`）を呼び直さない。サーバーが同じジョブを返すのは実行中（`pending`・`executing`）の間だけで、終わった後に呼ぶと新しい実行として課金される。終わるまで数分かかることがある。
-- 終わったら `get_query_results`（`query_id` を指定。新しい順に返る）で結果を見る。ツールの一覧で `get_query_results` に `job_id` の引数があるときは、今回の実行の `job_id` も渡して、その実行の結果だけを読む（引数が無い旧い環境では `query_id` で読み、新しい順の結果から今回の実行のものを `get_execution_job` の時刻などで見分ける）。`completed` のジョブでも、エンジンによっては失敗していることがある。失敗したエンジンの分のクレジットは Sighted が自動で戻す。
+- 終わったら `get_query_results`（`query_id` を指定。新しい順に返る）で結果を見る。ツールの一覧で `get_query_results` に `job_id` の引数があるときは、今回の実行の `job_id` も渡して、その実行の結果だけを読む。`completed` のジョブでも、エンジンによっては失敗していることがある。失敗したエンジンの分のクレジットは Sighted が自動で戻す。
 
 ## 7. クエリの管理（追加・変更・削除）
 
