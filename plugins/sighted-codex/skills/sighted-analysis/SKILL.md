@@ -133,15 +133,15 @@ Sighted の更新で、次のツール名が変わる。**ツールの一覧に�
 
 ## 6. 実行の後
 
-- `run_queries` は、渡したクエリごとに 1 件ずつ結果を返す。各件の `disposition` は、`started`（新しい実行）、`existing`（同じクエリが実行中なので、その `job_id` を返し、クレジットは新しく使わない）、`rejected`（`error_code` が `no_active_platform` なら有効なエンジンが無い）のどれか。`dispatch_status`（`queued` か `unknown`）は、処理に渡せたかだけを示し、回答が取れたかは示さない。旧名の `run_query` はジョブ（`id`・`status`・`credit_consumed`）を返す。
-- 進み具合は、返った `job_id`（旧名では `id`）で `get_execution_job(workspace_id, job_id)` を呼んで見る。`status` は `pending` → `executing` → `completed` か `failed`（`rejected` は残高不足で受け付けられなかった）。
+- `run_queries` は、渡したクエリごとに 1 件ずつ結果を返す。各件の `disposition` は、`started`（新しい実行）、`existing`（同じクエリが実行中なので、その `job_id` を返し、クレジットは新しく使わない）、`rejected`（`error_code` が `no_active_platform` なら有効なエンジンが無い）のどれか。`started`・`existing` で `job_id` があるものだけを、下のとおり `get_execution_job` で見る。`rejected` は `job_id` が `null` で実行されていないので、`error_code`（`no_active_platform` なら、有効なエンジンが無いので Sighted のクエリ画面で有効にしてもらう）を伝えて終える（`get_execution_job` を呼ばない）。`dispatch_status`（`queued` か `unknown`）は、処理に渡せたかだけを示し、回答が取れたかは示さない。旧名の `run_query` はジョブ（`id`・`status`・`credit_consumed`）を返す。
+- `started`・`existing` の進み具合は、返った `job_id`（旧名では `id`）で `get_execution_job(workspace_id, job_id)` を呼んで見る。`status` は `pending` → `executing` → `completed` か `failed`（`rejected` は残高不足で受け付けられなかった）。
 - 待つために `run_queries`（旧名 `run_query`）を呼び直さない。サーバーが同じジョブを返すのは実行中（`pending`・`executing`）の間だけで、終わった後に呼ぶと新しい実行として課金される。終わるまで数分かかることがある。
-- 終わったら `get_query_results`（`query_id` を指定。新しい順に返る）で結果を見る。`completed` のジョブでも、エンジンによっては失敗していることがある。失敗したエンジンの分のクレジットは Sighted が自動で戻す。
+- 終わったら `get_query_results`（`query_id` を指定。新しい順に返る）で結果を見る。ツールの一覧で `get_query_results` に `job_id` の引数があるときは、今回の実行の `job_id` も渡して、その実行の結果だけを読む（引数が無い旧い環境では `query_id` で読み、新しい順の結果から今回の実行のものを `get_execution_job` の時刻などで見分ける）。`completed` のジョブでも、エンジンによっては失敗していることがある。失敗したエンジンの分のクレジットは Sighted が自動で戻す。
 
 ## 7. クエリの管理（追加・変更・削除）
 
 - 対象のクエリを探すには `list_queries(workspace_id)` を使う。`limit`・`offset`・`is_active`・`platform_id`・`search` で絞れる（既定 20・最大 100 件、`has_more` が `true` なら次ページ）。返る `id` をそのまま `get_query_results`・`run_queries`（旧名 `run_query`）・`update_query`・`preview_delete_queries`（旧名 `preview_query_deletion`）・`delete_queries`（旧名 `delete_query`）の ID に使う。
-- `create_queries(workspace_id, queries=[{query, platform_ids, memo}])` で質問を追加する（旧名は `create_query(workspace_id, query, platform_ids, memo="")` で 1 件）。新しい名前は 1〜10 件をまとめて追加でき、どれかの件が正しくなければ 1 件も追加されない（エラーに件の位置 `item_index` が付く）。追加する前に、一覧（質問・プラットフォーム）を利用者に見せ、追加してよいか返事を待つ。追加しただけでは実行されない。追加自体にクレジットは使わない。失敗や応答が無いときも自動で再送しない（同じ質問のクエリが重複して作られる）。結果は `list_queries` で確かめる。
+- `create_queries(workspace_id, queries=[{query, platform_ids, memo}])` で質問を追加する（旧名は `create_query(workspace_id, query, platform_ids, memo="")` で 1 件）。新しい名前は 1〜10 件をまとめて追加でき、どれかの件が正しくなければ 1 件も追加されない（エラーに件の位置 `item_index` が付く）。追加する前に、一覧（各件の質問・プラットフォーム・実行頻度）を利用者に見せ、追加してよいか返事を待つ。実行頻度は、指定した `schedule`、省略するなら実際に適用される既定（新しい名前は 3 日ごとで、初回は作成日の 3 日後。旧名は毎日で、初回は翌日）を各件に書く。追加の後は MCP から頻度を変えられない。**利用者がはっきり OK してから** `create_queries`（旧名 `create_query`）を呼ぶ。接続しただけ・最初の依頼だけでは OK ではない。追加しただけでは実行されない。追加自体にクレジットは使わない。失敗や応答が無いときも自動で再送しない（同じ質問のクエリが重複して作られる）。結果は `list_queries` で確かめる。
 - **質問の本文は追加後は変えられない**（MCP でも Sighted の画面でも）。変えたいときは新しく `create_queries`（旧名 `create_query`）で作る。
 - **メモ・頻度は追加の後は MCP から変えられない**。`create_queries` では追加のときに `schedule`（`days`・`weekdays`・`month_day` のどれか 1 つ）で頻度を指定でき、省略すると既定の頻度（3 日ごと）になる。旧名の `create_query` には頻度の引数が無く、毎日になる。変えたいときは Sighted のクエリ画面で変更してもらう。
 - `update_query(workspace_id, query_id, patch)` で、対象プラットフォームの有効・無効（`patch.platforms`）とクエリ全体の停止・再開（`patch.is_active`）だけを変える。停止しても予約済みの実行は取り消されず、次回実行日・停止理由は変わらない。有効なプラットフォームが0になる変更と、有効なプラットフォームの無いクエリの再開はできない。同じ設定への変更は `changed: false` で何も変わらない。設定の変更自体にクレジットは使わない。
@@ -163,7 +163,7 @@ Sighted の更新で、次のツール名が変わる。**ツールの一覧に�
 | `workspace not found`・`query not found` で始まる文、`connection_not_accessible` | ID が違うか、使えない | `list_workspaces`・`list_connections` などで ID を確かめ直す |
 | `rate_limited`（`retry_after` 付き） | `run_queries`・`create_queries`（旧名 `run_query`・`create_query`）の呼び出しが短い時間に集中した（利用者ごと・ツールごと1分10回） | 示された `retry_after` 秒だけ待ってからやり直す。すぐに繰り返し呼び直さない |
 | `rate_limit_unavailable` | 回数を一時的に確かめられない | 時間を置いてやり直す |
-| `confirmation_invalid`・`confirmation_stale` | 削除の確認内容（対象・設定・件数）が `preview_delete_queries`（旧名 `preview_query_deletion`）の時点から変わった | 新しく `preview_delete_queries` を呼び直し、利用者に見せて確認を取り直す（7 章）。削除は実行しない |
+| `confirmation_invalid`・`confirmation_stale` | 削除の確認内容（対象・設定・件数）が `preview_delete_queries`（旧名 `preview_query_deletion`）の時点から変わった | 7 章に戻り、ツールの一覧にあるプレビュー（`preview_delete_queries`、無ければ旧名 `preview_query_deletion`）を呼び直し、利用者に見せて確認を取り直す。削除は実行しない |
 | `last_platform_required` | 対象プラットフォームが全部無効になる変更、または有効なプラットフォームが無いクエリの再開 | 有効にするプラットフォームを1つ以上残すか指定してもらう |
 | `no active platform` を含む文 | クエリに有効なエンジンが無い | Sighted のクエリ画面でエンジンを有効にしてもらう |
 | `scope required: mcp:write` | この接続は読み取りだけで、実行・追加・変更・削除ができない | Sighted の画面から行ってもらう |
