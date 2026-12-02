@@ -36,7 +36,7 @@ claude plugin install sighted@sighted --scope user
 
 ## 計測の実行前の確認
 
-計測の実行（`run_query`）はクレジットを使います。skill は Claude に次の順を守らせます。
+計測の実行（`run_queries`。旧名 `run_query`）はクレジットを使います。skill は Claude に次の順を守らせます。
 
 1. 見積もり（`estimate_query`）で、使うクレジットと残りを見せる。残りはアカウント全体で共有です
 2. 利用者がその会話ではっきり OK するまで実行しない
