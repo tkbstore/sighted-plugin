@@ -68,6 +68,10 @@ codex mcp login の実行は Codex が自分で行ってよい。ブラウザで
   approval_policy = "on-request"
   approvals_reviewer = "user"
 
+  [plugins."sighted@sighted".mcp_servers.sighted.tools.run_queries]
+  approval_mode = "prompt"
+
+  # Sighted の更新が済むまでの旧名（更新の後は不要）
   [plugins."sighted@sighted".mcp_servers.sighted.tools.run_query]
   approval_mode = "prompt"
   ```
@@ -80,7 +84,7 @@ ChatGPT ではプラグインを使わず、[`chatgpt.com/plugins`](https://chat
 
 - MCP サーバーの URL は `https://mcp.sighted-aeo.com/mcp` を**末尾スラッシュなし**で、そのまま貼ります。client ID・client secret は入力しません。
 - ChatGPT Free では使えません。試す人は ChatGPT の設定でモデルの改善（Improve the model for everyone）をオフにしてください。
-- **Plus・Pro では計測の実行（`run_query`）は使えず、データを読むだけです。** 計測の実行は ChatGPT の Business・Enterprise・Edu プラン、または Sighted の画面・Claude・Codex から行えます（根拠: [Developer mode and MCP apps in ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt)）。
+- **Plus・Pro では計測の実行（`run_queries`。旧名 `run_query`）は使えず、データを読むだけです。** 計測の実行は ChatGPT の Business・Enterprise・Edu プラン、または Sighted の画面・Claude・Codex から行えます（根拠: [Developer mode and MCP apps in ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt)）。
 - ChatGPT には skill が付かず、分析・計測の手順は届きません。
 
 ### Sighted のアカウントが無いとき
