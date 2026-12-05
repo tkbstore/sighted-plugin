@@ -7,7 +7,7 @@
 ## 先に知っておくこと
 
 - **ChatGPT Free では使えません。**
-- **Plus・Pro では、計測の実行（`run_query`、書き込み）は使えません。読み取りだけです。** 計測の実行は ChatGPT の Business・Enterprise・Edu プランで使えます（根拠: [Developer mode and MCP apps in ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt)「Full MCP is only available to Business and Enterprise/Edu users, currently.」「Pro users can connect MCPs with read/fetch permissions in developer mode.」）。計測を実行したい場合は、Sighted の画面（https://sighted-aeo.com）・Claude・Codex から行ってください。
+- **Plus・Pro では、計測の実行（`run_queries`、書き込み）は使えません。読み取りだけです。** 計測の実行は ChatGPT の Business・Enterprise・Edu プランで使えます（根拠: [Developer mode and MCP apps in ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt)「Full MCP is only available to Business and Enterprise/Edu users, currently.」「Pro users can connect MCPs with read/fetch permissions in developer mode.」）。計測を実行したい場合は、Sighted の画面（https://sighted-aeo.com）・Claude・Codex から行ってください。
 - **skill は付きません。** このリポジトリの skill（分析の手順・接続の手順）は ChatGPT には届かず、Codex・Claude 向けの分析の手順は ChatGPT では使われません。計測を実行する前は、使うクレジットと残りを `estimate_query` の結果で自分で確かめてください。
 - 試す人は、ChatGPT の **Settings → Data controls → Improve the model for everyone** をオフにしてください。
 
@@ -39,7 +39,7 @@
 - 「このクエリの AEO の計測結果と推移を見せて」
 - 「このクエリを計測するときのクレジットを見積もって」
 
-**Plus・Pro では計測の実行（`run_query`）は使えません。** 見積もり（`estimate_query`）の読み取りまでです。Business・Enterprise・Edu では計測の実行にクレジットを使います。ChatGPT が実行の確認を求めたら、見積もりで使うクレジットと残りを確かめてから許可してください。ChatGPT の確認画面にはクレジットの額は出ません。確認を記憶させる（以後聞かない）選択はしないでください。
+**Plus・Pro では計測の実行（`run_queries`）は使えません。** 見積もり（`estimate_query`）の読み取りまでです。Business・Enterprise・Edu では計測の実行にクレジットを使います。ChatGPT が実行の確認を求めたら、見積もりで使うクレジットと残りを確かめてから許可してください。ChatGPT の確認画面にはクレジットの額は出ません。確認を記憶させる（以後聞かない）選択はしないでください。
 
 ## 4. 更新・接続し直し・解除
 
