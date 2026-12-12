@@ -100,7 +100,7 @@ ChatGPT ではプラグインを使わず、[`chatgpt.com/plugins`](https://chat
 - 構成:
   - `.claude-plugin/marketplace.json`（Claude のマーケットプレイス）と `plugins/sighted/`（`.claude-plugin/plugin.json`・`.mcp.json`・`skills/`）。
   - `.agents/plugins/marketplace.json`（Codex のマーケットプレイス。`source.path` はリポジトリの根から）と `plugins/sighted-codex/`（`plugin.json`・`mcp.json`・`skills/`）。
-  - `skills-src/`: skill の原稿。`sighted-analysis`・`sighted-aeo-context`・`sighted-aeo-measure`・`sighted-aeo-content-plan`・`sighted-deliverable-check` は両方に共通、`sighted-setup` は `claude/`・`codex/` で別。
+  - `skills-src/`: skill の原稿。`sighted-analysis`・`sighted-aeo-context`・`sighted-aeo-measure`・`sighted-aeo-content-plan`・`sighted-deliverable-check`・`sighted-marketing-grandma`・`sighted-external-context` は両方に共通、`sighted-setup` は `claude/`・`codex/` で別。
   - `docs/chatgpt.md`: ChatGPT での追加手順。
 - skill は `skills-src/` の原稿を直し、次のコマンドで各プラグインへコピーして一緒に commit します（プラグインの中のコピーを直接直さない）。CI（`.github/workflows/check.yml`）が原稿と各コピーの一致を検査します。
 
@@ -117,6 +117,10 @@ ChatGPT ではプラグインを使わず、[`chatgpt.com/plugins`](https://chat
   cp skills-src/sighted-deliverable-check/SKILL.md plugins/sighted-codex/skills/sighted-deliverable-check/SKILL.md
   cp skills-src/claude/sighted-setup/SKILL.md plugins/sighted/skills/sighted-setup/SKILL.md
   cp skills-src/codex/sighted-setup/SKILL.md plugins/sighted-codex/skills/sighted-setup/SKILL.md
+  cp -r skills-src/sighted-marketing-grandma/. plugins/sighted/skills/sighted-marketing-grandma/
+  cp -r skills-src/sighted-marketing-grandma/. plugins/sighted-codex/skills/sighted-marketing-grandma/
+  cp -r skills-src/sighted-external-context/. plugins/sighted/skills/sighted-external-context/
+  cp -r skills-src/sighted-external-context/. plugins/sighted-codex/skills/sighted-external-context/
   ```
 
 - 手元での検査: `bash .github/scripts/check-skill-copies.sh`、`uv run --no-project --with 'jsonschema==4.25.1' python .github/scripts/check-manifests.py`、`claude plugin validate --strict .`、`claude plugin validate --strict ./plugins/sighted`。
